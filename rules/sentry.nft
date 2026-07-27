@@ -1,0 +1,23 @@
+#!/usr/sbin/nft -f
+flush ruleset
+
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    ip protocol icmp accept
+    tcp dport 22 ip saddr @mgmt_nets accept
+    tcp dport { 26656, 26657 } accept
+    tcp dport 9100 ip saddr @mgmt_nets accept
+    counter drop
+  }
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output  { type filter hook output priority 0; policy accept; }
+}
+
+set mgmt_nets {
+  type ipv4_addr
+  flags interval
+  elements = { 10.20.0.0/24 }
+}
