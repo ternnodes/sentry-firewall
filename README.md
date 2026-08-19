@@ -36,3 +36,8 @@ address only.
 `ct state established,related accept` sits above the drop so long-lived peer
 sessions survive a ruleset reload. A reload during consensus is safe; a flush
 is not, so `apply.sh` uses `nft -f` on a full ruleset, never incremental deletes.
+
+## Reload safety
+
+`nft -c` dry run runs before every apply. A bad ruleset fails validation and
+leaves the running one untouched.
